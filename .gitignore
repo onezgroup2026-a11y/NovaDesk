@@ -1,0 +1,16 @@
+build/
+dist/
+.vs/
+.vscode/
+.idea/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Testing/
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.lib
+*.exe
