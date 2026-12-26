@@ -1,0 +1,47 @@
+name: Windows MSVC build and installer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure CMake
+        run: cmake -S . -B build -A x64 -DNOVADESK_BUILD_APP=ON -DNOVADESK_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: ./scripts/make-installer.ps1 -SkipTests
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaDesk-Setup-windows-x64
+          path: dist/NovaDesk-Setup-0.1.0-x64.exe
+          if-no-files-found: error
+          retention-days: 14
